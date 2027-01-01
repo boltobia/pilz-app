@@ -107,6 +107,7 @@ dialog .in{padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}dialog
 const $=s=>document.querySelector(s), app=$('#app'), dlg=$('#dlg');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KL={tod:'Tödlich giftig',gift:'Giftig',roh:'Roh giftig',uneinheitlich:'Uneinheitlich bewertet',speise:'Speisepilz',ungeniessbar:'Ungenießbar'};
+const KF=['speise','roh','uneinheitlich','gift','tod','ungeniessbar'];
 const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const ABC=[...PILZE].sort((a,b)=>a.name.localeCompare(b.name,'de'));
 const art=id=>PILZE.find(p=>p.id===id), monat=()=>new Date().getMonth()+1;
@@ -223,12 +224,12 @@ function abhaken(id){const an=!da(id),p=art(id);frisch=an?id:'';speichern(id,{ge
 /* ---------- Ansichten ---------- */
 const eigen=!window.claude&&self===top, alsApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const hinweisApp=eigen&&!alsApp&&matchMedia('(pointer:coarse)').matches?(/iPhone|iPad|Macintosh/.test(navigator.userAgent)?'Lege die App zuerst auf deinen Startbildschirm: in Safari auf „Teilen“ und dann „Zum Home-Bildschirm“. Trage deine Funde erst dort ein, denn der Browser und die App speichern getrennt.':'Lege die App auf deinen Startbildschirm: im Browser-Menü auf „Zum Startbildschirm hinzufügen“ oder „App installieren“.'):'';
-let filter='alle',suche='',frisch='',sicht='';
+let filter='alle',kat='',suche='',frisch='',sicht='';
 const wald=`<svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2f6a52"/><stop offset="1" stop-color="#6ea07c"/></linearGradient></defs><path fill="url(#h)" d="M0 0h800v420H0z"/><path d="M0 0H800V120H0Z" fill="#1b4938"/><path d="M0 100Q60 150 130 118T270 126T410 112T560 130T700 110T800 126V0H0Z" fill="#1b4938"/><path d="M300 0h60L230 420H60zM480 0h40l-60 420H350z" fill="#a9cda0" opacity=".16"/><path d="M70 0h20l4 340H62zM238 0h16l4 330h-26zM356 0h13l3 320h-20zM520 0h18l4 330h-28zM690 0h15l4 330h-24z" fill="#3c7259"/><path d="M8 0h40l8 420H-6zM172 0h32l8 400h-46zM438 0h27l6 400h-40zM604 0h38l8 410h-54zM752 0h42l12 420h-62z" fill="#1f4e3c"/><path d="M32 0h16l8 420H34zM193 0h11l8 400h-16zM628 0h14l8 410h-18z" fill="#163b2d"/><path d="M0 268Q140 236 300 262T560 254T800 270V420H0Z" fill="#3d7a4e"/><path d="M0 338Q180 306 380 334T800 322V420H0Z" fill="#2b5f3f"/><path d="M0 404Q200 388 420 402T800 394V420H0Z" fill="#1d4731"/></svg>`;
 function zeigeSammlung(){
   app.innerHTML=`<header class="wald">${wald}<div class="wrap"><div class="kopf"><h1 tabindex="-1">Meine Pilze</h1><p id="stand"></p></div><div class="balken" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="${PILZE.length}"><i></i></div><div class="szene">${PILZE.map(p=>`<button data-go="${p.id}" id="w-${p.id}">${svg(p)}</button>`).join('')}</div></div></header>
   <div class="wrap"><p class="hinweis" id="lage" role="status"></p><label class="such" style="margin-top:14px"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg><input id="suche" type="search" aria-label="Pilz suchen" placeholder="Pilz suchen" style="margin:0;padding:0" value="${esc(suche)}"></label>
-  <div class="filter" role="group" aria-label="Filter">${[['alle','Alle'],['offen','Noch offen'],['gefunden','Gefunden'],['saison','Jetzt in Saison']].map(([k,t])=>`<button data-f="${k}">${t}</button>`).join('')}</div><div class="liste" id="liste"></div>
+  <div class="filter" role="group" aria-label="Filter">${[['alle','Alle'],['offen','Noch offen'],['gefunden','Gefunden'],['saison','Jetzt in Saison']].map(([k,t])=>`<button data-f="${k}">${t}</button>`).join('')}</div><div class="filter" role="group" aria-label="Kategorie" style="padding-top:0">${Object.keys(KL).sort((a,b)=>KF.indexOf(a)-KF.indexOf(b)).filter(k=>PILZE.some(p=>p.klasse===k)).map(k=>`<button data-k="${k}"></button>`).join('')}</div><p class="hinweis" id="zahl" role="status" style="margin:0 0 10px"></p><div class="liste" id="liste"></div>
   <section class="sich"><h2>Sicherung</h2><p id="s-info"></p><div class="akt"><button class="btn line" id="s-aus">Sicherung erstellen</button><button class="btn line" id="s-ein">Sicherung laden</button></div></section>
   <p class="hinweis">Erster Entwurf mit ${PILZE.length} Arten. Die App bestimmt keine Pilze und gibt nichts zum Essen frei.</p></div>`;
   neu();
@@ -244,9 +245,11 @@ function neuSammlung(){
   $('#s-aus').disabled=$('#s-ein').disabled=!bereit()||laeuft;$('#s-aus').textContent=paket?'Datei jetzt speichern':'Sicherung erstellen';$('#s-aus').classList.toggle('gold',!!paket);$('#s-aus').classList.toggle('line',!paket);
   document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===filter));
   const q=suche.trim().toLowerCase(),m=monat();
-  const t=ABC.filter(p=>(!q||(p.name+' '+p.latein).toLowerCase().includes(q))&&(filter==='alle'||filter==='offen'&&!da(p.id)||filter==='gefunden'&&da(p.id)||filter==='saison'&&p.saison.includes(m)));
+  const passt=ABC.filter(p=>(!q||(p.name+' '+p.latein).toLowerCase().includes(q))&&(filter==='alle'||filter==='offen'&&!da(p.id)||filter==='gefunden'&&da(p.id)||filter==='saison'&&p.saison.includes(m))),t=passt.filter(p=>!kat||p.klasse===kat);
+  document.querySelectorAll('[data-k]').forEach(x=>{x.setAttribute('aria-pressed',x.dataset.k===kat);x.textContent=KL[x.dataset.k]+' '+passt.filter(p=>p.klasse===x.dataset.k).length});
+  $('#zahl').textContent=t.length===1?'1 Art':t.length+' Arten';
   const fokus=document.activeElement?.dataset?.hak;
-  $('#liste').innerHTML=t.map(p=>{const f=sortiert(p.id).flatMap(x=>x.fotos)[0],u=f&&fotoSrc(f);return `<article class="art"><a href="#${p.id}"><figure style="background:${p.farbe}33">${u?`<img ${u} alt="Dein Foto">`:svg(p)}</figure><div><h3>${p.name}</h3><p>${p.latein}</p><span class="tag ${p.klasse}">${KL[p.klasse]}</span></div></a><button class="hak" data-hak="${p.id}" aria-pressed="${da(p.id)}" aria-label="${p.name} gefunden" ${bereit()?'':'disabled'}><i>${haken}</i></button></article>`}).join('')||`<p class="leer">${q?'Kein Pilz passt zu deiner Suche.':filter==='gefunden'?'Noch kein Pilz abgehakt. Tippe unten auf „Foto“, um zu beginnen.':filter==='offen'?'Alle Arten sind gefunden.':`Im ${MON[m-1]} hat keine dieser Arten Saison.`}</p>`;
+  $('#liste').innerHTML=t.map(p=>{const f=sortiert(p.id).flatMap(x=>x.fotos)[0],u=f&&fotoSrc(f);return `<article class="art"><a href="#${p.id}"><figure style="background:${p.farbe}33">${u?`<img ${u} alt="Dein Foto">`:svg(p)}</figure><div><h3>${p.name}</h3><p>${p.latein}</p><span class="tag ${p.klasse}">${KL[p.klasse]}</span></div></a><button class="hak" data-hak="${p.id}" aria-pressed="${da(p.id)}" aria-label="${p.name} gefunden" ${bereit()?'':'disabled'}><i>${haken}</i></button></article>`}).join('')||`<p class="leer">${kat&&passt.length?`In der Kategorie „${KL[kat]}“ passt hier keine Art.`:q?'Kein Pilz passt zu deiner Suche.':filter==='gefunden'?'Noch kein Pilz abgehakt. Tippe unten auf „Foto“, um zu beginnen.':filter==='offen'?'Alle Arten sind gefunden.':`Im ${MON[m-1]} hat keine dieser Arten Saison.`}</p>`;
   if(fokus)$(`[data-hak="${fokus}"]`)?.focus();
 }
 function zeigeArt(p){
@@ -450,7 +453,7 @@ dlg.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='k-ich')return meinOrt(b);if(d.fund){zeigFund=d.fund;location.hash=d.pilz;return}
   if(b.id==='s-aus')paket?ausgeben():packen();else if(b.id==='s-ein'){$('#sdatei').value='';$('#sdatei').click()}
-  else if(d.go)location.hash=d.go;else if(d.f){filter=d.f;neuSammlung()}else if(d.hak)abhaken(d.hak);
+  else if(d.go)location.hash=d.go;else if(d.f){filter=d.f;neuSammlung()}else if(d.k){kat=kat===d.k?'':d.k;neuSammlung()}else if(d.hak)abhaken(d.hak);
   else if('neu' in d)neuerFund(sicht);else if(d.edit){const f=fund(sicht).funde.find(x=>x.id===d.edit);if(f)bearbeite(sicht,f)}});
 addEventListener('hashchange',weg);
 /* Ein offenes Formular übersteht eine Aktualisierung der Seite, neue Fotos darin nicht */
