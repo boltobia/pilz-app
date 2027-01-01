@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Pilz-App</title>
-<meta name="claude:search" content="Pilz-App: eine Sammel-App für Pilze in Deutschland, erster Entwurf mit 40 Arten. Man fotografiert einen Pilz, ordnet ihn selbst einer Art zu, hakt ihn ab und sieht den Fortschritt in einer gezeichneten Waldszene, in der gefundene Pilze farbig werden. Jede Art hat ein Infosheet mit Merkmalen, Saison, Standort und Doppelgängern. Eine Fundkarte zeigt die Funde als Pilzsymbole. Auch: Pilzführer, Pilz-Sammelalbum, Checkliste.">
+<meta name="claude:search" content="Pilz-App: eine Sammel-App für Pilze in Deutschland, erster Entwurf mit 60 Arten. Man fotografiert einen Pilz, ordnet ihn selbst einer Art zu, hakt ihn ab und sieht den Fortschritt in einer gezeichneten Waldszene, in der gefundene Pilze farbig werden. Jede Art hat ein Infosheet mit Merkmalen, Saison, Standort und Doppelgängern. Eine Fundkarte zeigt die Funde als Pilzsymbole. Auch: Pilzführer, Pilz-Sammelalbum, Checkliste.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="leaflet/leaflet.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="theme-color" content="#1b4938"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pilz-App">
@@ -26,13 +26,13 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
 .kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
 .kopf h1{font-size:clamp(32px,8vw,46px)}.kopf p{font-size:17px;text-align:right;line-height:1.2}.kopf b{font:400 34px/1 var(--head);color:var(--gold)}
 .balken{height:10px;border-radius:9px;background:#0b241b;margin-top:14px;overflow:hidden}.balken i{display:block;height:100%;background:var(--gold);border-radius:9px;transition:width .5s}
-.szene{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:20px;gap:6px 0;align-items:end}
+.szene{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));margin-top:20px;gap:6px 0;align-items:end}
 .szene button{padding:0;display:block;border-radius:12px}
 .szene svg{display:block;width:100%;height:auto;overflow:visible}
 .szene button:nth-child(3n+1) svg{width:88%;margin:auto}.szene button:nth-child(4n) svg{width:80%;margin:auto}
 .sil *:not([fill=none]):not(g){fill:#0c291f}.sil [stroke]{stroke:#0c291f}
 .pop{animation:pop .5s}@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}}
-@media(min-width:760px){.szene{grid-template-columns:repeat(14,minmax(0,1fr));margin-top:40px;row-gap:14px}.szene button:nth-child(even){transform:translateY(-10px)}}
+@media(min-width:760px){.szene{grid-template-columns:repeat(15,minmax(0,1fr));margin-top:40px;row-gap:14px}.szene button:nth-child(even){transform:translateY(-10px)}}
 /* Liste */
 .such{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 14px;margin-top:20px}
 .such input{flex:1;border:0;background:none;min-height:48px;outline:0}.such:focus-within{border-color:var(--moss)}

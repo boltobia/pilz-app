@@ -1,6 +1,6 @@
 # Pilz-App
 
-Web-App zum Sammeln, Abhaken und Festhalten von Pilzfunden. Erster Entwurf mit 40 Arten.
+Web-App zum Sammeln, Abhaken und Festhalten von Pilzfunden. Erster Entwurf mit 60 Arten.
 
 **Wichtig:** Die App bestimmt keine Pilze und gibt nichts zum Essen frei. Lass Pilze vor dem Essen von Pilzsachverständigen prüfen.
 
