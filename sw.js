@@ -1,6 +1,6 @@
 // Hält die App für die Nutzung ohne Empfang bereit.
 // VERSION bei jeder Änderung an einer Datei erhöhen, sonst sehen Handys weiter den alten Stand.
-const VERSION = 6;
+const VERSION = 7;
 const CACHE = "pilz-app-" + VERSION;
 const DATEIEN = ["./", "index.html", "pilze.js", "leaflet/leaflet.js", "leaflet/leaflet.css", "manifest.webmanifest", "fonts/figtree.woff2", "fonts/young-serif.woff2", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 
