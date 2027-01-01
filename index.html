@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Pilz-App</title>
-<meta name="claude:search" content="Pilz-App: eine Sammel-App für Pilze in Deutschland, erster Entwurf mit 10 Arten. Man fotografiert einen Pilz, ordnet ihn selbst einer Art zu, hakt ihn ab und sieht den Fortschritt in einer gezeichneten Waldszene, in der gefundene Pilze farbig werden. Jede Art hat ein Infosheet mit Merkmalen, Saison, Standort und Doppelgängern. Eine Fundkarte zeigt die Funde als Pilzsymbole. Auch: Pilzführer, Pilz-Sammelalbum, Checkliste.">
+<meta name="claude:search" content="Pilz-App: eine Sammel-App für Pilze in Deutschland, erster Entwurf mit 40 Arten. Man fotografiert einen Pilz, ordnet ihn selbst einer Art zu, hakt ihn ab und sieht den Fortschritt in einer gezeichneten Waldszene, in der gefundene Pilze farbig werden. Jede Art hat ein Infosheet mit Merkmalen, Saison, Standort und Doppelgängern. Eine Fundkarte zeigt die Funde als Pilzsymbole. Auch: Pilzführer, Pilz-Sammelalbum, Checkliste.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="leaflet/leaflet.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="theme-color" content="#1b4938"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pilz-App">
@@ -26,13 +26,13 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
 .kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
 .kopf h1{font-size:clamp(32px,8vw,46px)}.kopf p{font-size:17px;text-align:right;line-height:1.2}.kopf b{font:400 34px/1 var(--head);color:var(--gold)}
 .balken{height:10px;border-radius:9px;background:#0b241b;margin-top:14px;overflow:hidden}.balken i{display:block;height:100%;background:var(--gold);border-radius:9px;transition:width .5s}
-.szene{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:22px;row-gap:4px;align-items:end}
-.szene button{padding:0;display:block;border-radius:12px}.szene button:nth-child(n+6){transform:translateX(-3%)}
+.szene{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:20px;gap:6px 0;align-items:end}
+.szene button{padding:0;display:block;border-radius:12px}
 .szene svg{display:block;width:100%;height:auto;overflow:visible}
 .szene button:nth-child(3n+1) svg{width:88%;margin:auto}.szene button:nth-child(4n) svg{width:80%;margin:auto}
 .sil *:not([fill=none]):not(g){fill:#0c291f}.sil [stroke]{stroke:#0c291f}
 .pop{animation:pop .5s}@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}}
-@media(min-width:760px){.szene{grid-template-columns:repeat(10,minmax(0,1fr));margin-top:70px}.szene button:nth-child(even){transform:translateY(-22px)}}
+@media(min-width:760px){.szene{grid-template-columns:repeat(14,minmax(0,1fr));margin-top:40px;row-gap:14px}.szene button:nth-child(even){transform:translateY(-10px)}}
 /* Liste */
 .such{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 14px;margin-top:20px}
 .such input{flex:1;border:0;background:none;min-height:48px;outline:0}.such:focus-within{border-color:var(--moss)}
@@ -43,7 +43,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
 .art>a{flex:1;display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none}
 .art figure{margin:0;flex:none;width:92px;height:100px;display:grid;place-items:end center;overflow:hidden}.art figure svg{width:78px;display:block}.art figure img{width:100%;height:100%;object-fit:cover}
 .art h3{font-size:18px}.art p{font-size:14px;color:var(--soft)}
-.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:7px;background:color-mix(in srgb,var(--ink) 9%,transparent);margin-top:6px}.tag.tod{background:#b3201a;color:#fff}.tag.gift,.tag.roh{background:var(--redbg);color:var(--red)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:7px;background:color-mix(in srgb,var(--ink) 9%,transparent);margin-top:6px}.tag.tod{background:#b3201a;color:#fff}.tag.gift,.tag.roh{background:var(--redbg);color:var(--red)}.tag.uneinheitlich{background:var(--gold);color:#2a1e02}
 .hak{flex:none;width:62px;display:grid;place-items:center}.hak i{width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--soft);display:grid;place-items:center;color:transparent}.hak[aria-pressed=true] i{background:var(--gold);color:#2a1e02;box-shadow:none}.hak:disabled{opacity:.45}
 .leer{padding:36px 0;text-align:center;color:var(--soft)}
 .hinweis{font-size:14px;color:var(--soft);margin-top:18px}
@@ -106,8 +106,9 @@ dialog .in{padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}dialog
 {
 const $=s=>document.querySelector(s), app=$('#app'), dlg=$('#dlg');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KL={tod:'Tödlich giftig',gift:'Giftig',roh:'Roh giftig',speise:'Speisepilz',ungeniessbar:'Ungenießbar'};
+const KL={tod:'Tödlich giftig',gift:'Giftig',roh:'Roh giftig',uneinheitlich:'Uneinheitlich bewertet',speise:'Speisepilz',ungeniessbar:'Ungenießbar'};
 const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const ABC=[...PILZE].sort((a,b)=>a.name.localeCompare(b.name,'de'));
 const art=id=>PILZE.find(p=>p.id===id), monat=()=>new Date().getMonth()+1;
 const heute=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const svg=(p,c='')=>`<svg viewBox="0 0 100 110" aria-hidden="true" class="${c}">${p.bild}</svg>`;
@@ -243,7 +244,7 @@ function neuSammlung(){
   $('#s-aus').disabled=$('#s-ein').disabled=!bereit()||laeuft;$('#s-aus').textContent=paket?'Datei jetzt speichern':'Sicherung erstellen';$('#s-aus').classList.toggle('gold',!!paket);$('#s-aus').classList.toggle('line',!paket);
   document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===filter));
   const q=suche.trim().toLowerCase(),m=monat();
-  const t=PILZE.filter(p=>(!q||(p.name+' '+p.latein).toLowerCase().includes(q))&&(filter==='alle'||filter==='offen'&&!da(p.id)||filter==='gefunden'&&da(p.id)||filter==='saison'&&p.saison.includes(m)));
+  const t=ABC.filter(p=>(!q||(p.name+' '+p.latein).toLowerCase().includes(q))&&(filter==='alle'||filter==='offen'&&!da(p.id)||filter==='gefunden'&&da(p.id)||filter==='saison'&&p.saison.includes(m)));
   const fokus=document.activeElement?.dataset?.hak;
   $('#liste').innerHTML=t.map(p=>{const f=sortiert(p.id).flatMap(x=>x.fotos)[0],u=f&&fotoSrc(f);return `<article class="art"><a href="#${p.id}"><figure style="background:${p.farbe}33">${u?`<img ${u} alt="Dein Foto">`:svg(p)}</figure><div><h3>${p.name}</h3><p>${p.latein}</p><span class="tag ${p.klasse}">${KL[p.klasse]}</span></div></a><button class="hak" data-hak="${p.id}" aria-pressed="${da(p.id)}" aria-label="${p.name} gefunden" ${bereit()?'':'disabled'}><i>${haken}</i></button></article>`}).join('')||`<p class="leer">${q?'Kein Pilz passt zu deiner Suche.':filter==='gefunden'?'Noch kein Pilz abgehakt. Tippe unten auf „Foto“, um zu beginnen.':filter==='offen'?'Alle Arten sind gefunden.':`Im ${MON[m-1]} hat keine dieser Arten Saison.`}</p>`;
   if(fokus)$(`[data-hak="${fokus}"]`)?.focus();
@@ -259,7 +260,7 @@ function zeigeArt(p){
   <section><h2>Saison</h2><div class="jahr" role="img" aria-label="Zu finden: ${p.saison.map(m=>MON[m-1]).join(', ')}">${MON.map((m,i)=>`<span class="${p.haupt.includes(i+1)?'h':p.saison.includes(i+1)?'s':''} ${i+1===monat()?'j':''}"><i></i>${m[0]}</span>`).join('')}</div>${p.haupt.length?'<p class="hinweis" style="margin-top:8px">Dunkel: Hauptzeit</p>':''}</section>
   <section><h2>Standort</h2><p>${p.standort}</p></section>
   <section><h2>Speisewert laut Literatur</h2><p>${p.speise}</p>${g?'':'<p class="hinweis" style="margin-top:8px">Das gilt für die Art, nicht für deinen Fund. Lass Pilze vor dem Essen von Pilzsachverständigen prüfen.</p>'}</section>
-  <section><h2>Gut zu wissen</h2><p>${p.wissen}</p><p class="hinweis"><a href="${p.quelle}">Quelle: Wikipedia</a></p></section></div></div>`;
+  <section><h2>Gut zu wissen</h2><p>${p.wissen}</p><p class="hinweis"><a href="${p.quelle}">Quelle${p.quelle.includes('wikipedia')?': Wikipedia':''}</a></p></section></div></div>`;
   $('#fund').innerHTML=`<h2>Meine Funde</h2><div id="funde"></div><button class="btn line" data-neu id="neu2" style="width:100%">${plus}Neuen Fund anlegen</button>`;
   neu();
 }
@@ -388,8 +389,9 @@ function uebernimm(m,sagen){
 }
 const vorschau=()=>`<img id="vorschau" alt="Dein neues Foto" src="${bild.toDataURL('image/jpeg',.6)}">`;
 const auf=()=>{if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
+dlg.addEventListener('input',e=>{if(e.target.id!=='wsuche')return;const q=e.target.value.trim().toLowerCase();let n=0;dlg.querySelectorAll('[data-art]').forEach(b=>{const p=art(b.dataset.art);b.hidden=!(p.name+' '+p.latein).toLowerCase().includes(q);n+=!b.hidden});$('#wleer').hidden=n>0});
 function auswahl(){
-  dlg.innerHTML=`${vorschau()}<div class="in"><h2 id="dt">Welcher Pilz ist das?</h2><p>Wähle die Art selbst aus. Vorschläge aus dem Foto kommen in einer späteren Version.</p><div class="wahl">${PILZE.map(p=>`<button data-art="${p.id}">${svg(p)}<span>${p.name}</span></button>`).join('')}</div><button class="btn line" data-zu style="width:100%">Nicht dabei, abbrechen</button></div>`;auf();
+  dlg.innerHTML=`${vorschau()}<div class="in"><h2 id="dt">Welcher Pilz ist das?</h2><p>Wähle die Art selbst aus. Vorschläge aus dem Foto kommen in einer späteren Version.</p><label class="such" style="margin-top:14px"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg><input id="wsuche" type="search" aria-label="Art suchen" placeholder="Art suchen" autocomplete="off" style="margin:0;padding:0"></label><div class="wahl">${ABC.map(p=>`<button data-art="${p.id}">${svg(p)}<span>${p.name}</span></button>`).join('')}</div><p class="leer" id="wleer" hidden>Keine Art passt zu deiner Suche.</p><button class="btn line" data-zu style="width:100%">Nicht dabei, abbrechen</button></div>`;auf();
 }
 function pruefe(p){
   dlg.innerHTML=`${vorschau()}<div class="in"><h2 id="dt">Passt ${p.name}?</h2><p>Vergleiche dein Foto mit den Merkmalen.</p><dl class="mk" style="margin:14px 0">${p.merkmale.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p><b>Leicht zu verwechseln mit:</b> ${p.doppel.map(d=>`${d[0]} (${d[1]})`).join(', ')}</p><div class="akt"><button class="btn line" data-zurueck>Andere Art</button><button class="btn gold" data-ok="${p.id}">Passt, weiter</button></div></div>`;auf();
