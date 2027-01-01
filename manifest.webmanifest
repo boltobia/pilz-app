@@ -1,0 +1,16 @@
+{
+  "name": "Pilz-App",
+  "short_name": "Pilz-App",
+  "description": "Pilze sammeln, abhaken und Funde festhalten",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#173d30",
+  "theme_color": "#1b4938",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
