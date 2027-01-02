@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Pilz-App</title>
-<meta name="claude:search" content="Pilz-App: eine Sammel-App für Pilze in Deutschland, erster Entwurf mit 100 Arten. Man fotografiert einen Pilz, ordnet ihn selbst einer Art zu, hakt ihn ab und sieht den Fortschritt in einer gezeichneten Waldszene, in der gefundene Pilze farbig werden. Jede Art hat ein Infosheet mit Merkmalen, Saison, Standort und Doppelgängern. Eine Fundkarte zeigt die Funde als Pilzsymbole. Auch: Pilzführer, Pilz-Sammelalbum, Checkliste.">
+<meta name="claude:search" content="Pilz-App: eine Sammel-App für Pilze in Deutschland, erster Entwurf mit 100 Arten. Man hakt gefundene Pilze ab, legt Funde mit Fotos und Standort an und sieht den Fortschritt in einer gezeichneten Waldszene, in der gefundene Pilze farbig werden. Jede Art hat ein Infosheet mit Merkmalen, Saison, Standort und Doppelgängern. Eine Fundkarte zeigt die Funde als Pilzsymbole. Auch: Pilzführer, Pilz-Sammelalbum, Checkliste.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="leaflet/leaflet.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="theme-color" content="#1b4938"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pilz-App">
@@ -86,15 +86,14 @@ label{display:block;font-weight:600;font-size:15px;margin-top:12px}label input,l
 .leaflet-popup-content button{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:6px 0;min-height:60px}.leaflet-popup-content button+button{border-top:1px solid var(--line)}.leaflet-popup-content .mini{width:48px;height:48px}.leaflet-popup-content .mini svg{opacity:1;width:38px}.leaflet-container a.leaflet-popup-close-button{width:32px;height:32px;line-height:32px;color:var(--soft)}
 .kleer{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);z-index:1;margin:auto;max-width:400px;background:var(--card);border-radius:18px;padding:20px;text-align:center;box-shadow:0 4px 20px #0003}
 /* Leiste */
-nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}nav>div{max-width:560px;margin:auto;display:grid;grid-template-columns:1fr 1fr auto 1fr;align-items:center;min-height:72px;gap:8px;padding:0 12px}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}nav>div{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;min-height:72px;gap:8px;padding:0 12px}
 nav a{display:grid;justify-items:center;gap:2px;font-size:14px;font-weight:600;color:var(--soft);text-decoration:none;padding:10px}nav a[aria-current]{color:var(--moss)}
 /* Dialog */
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,100%);max-width:100%;max-height:92dvh;border-radius:24px;overflow:auto}dialog::backdrop{background:#04100bcc}
 @media(max-width:600px){dialog{margin:auto 0 0;border-radius:24px 24px 0 0}}
 #ow{overflow:hidden}#ow .ok{display:flex;flex-direction:column;height:min(720px,92dvh)}#ow .owk{padding:16px 18px 12px}#ow .owk p{font-size:15px}
 #ow .feld{position:relative;flex:1;min-height:0}#ow-karte{position:absolute;inset:0;background:#dfe7d8;font:inherit;z-index:0}#ow .mitte{position:absolute;left:50%;top:50%;width:52px;margin:-60px 0 0 -26px;z-index:1;pointer-events:none}#ow .akt{margin:0;padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px))}
-dialog .in{padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}dialog h2{font-size:26px;margin-bottom:4px}#vorschau{width:100%;max-height:34dvh;object-fit:cover;display:block}
-.wahl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}.wahl button{display:flex;align-items:center;gap:8px;text-align:left;background:var(--card);border-radius:14px;padding:8px;min-height:64px;font-weight:600;font-size:15px;line-height:1.2;hyphens:auto}.wahl svg{width:42px;flex:none}
+dialog .in{padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}dialog h2{font-size:26px;margin-bottom:4px}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#0b1f17;color:#fff;padding:12px 18px;border-radius:14px;z-index:9;border:1px solid #3c5a4b}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -102,7 +101,6 @@ dialog .in{padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}dialog
 <nav aria-label="Hauptmenü"><div>
 <a href="#sammlung" id="n-s"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 8 0 0 1 18 0zM9 12v7a3 2 0 0 0 6 0v-7"/></svg>Sammlung</a>
 <a href="#karte" id="n-k"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Karte</a>
-<button class="btn gold" id="foto" disabled><svg class="ico" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto</button>
 <a href="#hilfe" id="n-h"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8v5M12 16v.1"/></svg>Notfall</a>
 </div></nav>
 <input type="file" id="datei" accept="image/*" hidden>
@@ -271,7 +269,7 @@ function neuSammlung(){
   document.querySelectorAll('[data-k]').forEach(x=>{x.setAttribute('aria-pressed',x.dataset.k===kat);x.textContent=KL[x.dataset.k]+' '+passt.filter(p=>p.klasse===x.dataset.k).length});
   $('#zahl').textContent=t.length===1?'1 Art':t.length+' Arten';
   const fokus=document.activeElement?.dataset?.hak;
-  $('#liste').innerHTML=t.map(p=>{const f=sortiert(p.id).flatMap(x=>x.fotos)[0],u=f&&fotoSrc(f);return `<article class="art"><a href="#${p.id}"><figure style="background:${p.farbe}33">${u?`<img ${u} alt="Dein Foto">`:svg(p)}</figure><div><h3>${p.name}</h3><p>${p.latein}</p><span class="tag ${p.klasse}">${KL[p.klasse]}</span></div></a><button class="hak" data-hak="${p.id}" aria-pressed="${da(p.id)}" aria-label="${p.name} gefunden" ${bereit()?'':'disabled'}><i>${haken}</i></button></article>`}).join('')||`<p class="leer">${kat&&passt.length?`In der Kategorie „${KL[kat]}“ passt hier keine Art.`:q?filter==='alle'?'Kein Pilz passt zu deiner Suche.':'Kein Pilz passt zu deiner Suche und dem gewählten Filter.':filter==='gefunden'?'Noch kein Pilz abgehakt. Tippe unten auf „Foto“, um zu beginnen.':filter==='offen'?'Alle Arten sind gefunden.':`Im ${MON[m-1]} hat keine dieser Arten Saison.`}</p>`;
+  $('#liste').innerHTML=t.map(p=>{const f=sortiert(p.id).flatMap(x=>x.fotos)[0],u=f&&fotoSrc(f);return `<article class="art"><a href="#${p.id}"><figure style="background:${p.farbe}33">${u?`<img ${u} alt="Dein Foto">`:svg(p)}</figure><div><h3>${p.name}</h3><p>${p.latein}</p><span class="tag ${p.klasse}">${KL[p.klasse]}</span></div></a><button class="hak" data-hak="${p.id}" aria-pressed="${da(p.id)}" aria-label="${p.name} gefunden" ${bereit()?'':'disabled'}><i>${haken}</i></button></article>`}).join('')||`<p class="leer">${kat&&passt.length?`In der Kategorie „${KL[kat]}“ passt hier keine Art.`:q?filter==='alle'?'Kein Pilz passt zu deiner Suche.':'Kein Pilz passt zu deiner Suche und dem gewählten Filter.':filter==='gefunden'?'Noch kein Pilz abgehakt. Tippe auf den Kreis neben einem Pilz, um ihn abzuhaken.':filter==='offen'?'Alle Arten sind gefunden.':`Im ${MON[m-1]} hat keine dieser Arten Saison.`}</p>`;
   if(fokus)$(`[data-hak="${fokus}"]`)?.focus();
 }
 function zeigeArt(p){
@@ -365,7 +363,7 @@ function meinOrt(b){
   e=>{b.disabled=false;melde(e.code===1?'Der Zugriff auf deinen Standort wurde nicht erlaubt.':'Dein Standort konnte nicht ermittelt werden.')},{enableHighAccuracy:true,timeout:15000});
 }
 app.addEventListener('click',e=>{const a=e.target.closest('[data-karte]');if(a)ziel=a.dataset.karte});
-function neu(){if(entwurf&&bereit()&&art(entwurf.art)){form=entwurf;entwurf=null;zeigeForm()}$('#foto').disabled=!bereit();if(sicht==='sammlung')neuSammlung();else if(sicht==='karte')neuKarte();else if(art(sicht))neuArt(art(sicht))}
+function neu(){if(entwurf&&bereit()&&art(entwurf.art)){form=entwurf;entwurf=null;zeigeForm()}if(sicht==='sammlung')neuSammlung();else if(sicht==='karte')neuKarte();else if(art(sicht))neuArt(art(sicht))}
 function weg(){
   let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
   const erst=!sicht;sicht=h==='hilfe'||h==='karte'||art(h)?h:'sammlung';if(lk){if(!passend)kSicht={m:lk.getCenter(),z:lk.getZoom()};lk.remove();lk=null}
@@ -411,35 +409,21 @@ async function laden(file){
 $('#sdatei').addEventListener('change',e=>{const f=e.target.files[0];if(f)laden(f)});
 
 /* ---------- Foto und Fund-Formular ---------- */
-let bild=null,meta={},form=null;
+let form=null;
 const waehle=()=>{$('#datei').value='';$('#datei').click()};
-$('#foto').addEventListener('click',()=>{form=null;waehle()});
 $('#datei').addEventListener('change',async e=>{
-  const file=e.target.files[0];if(!file)return;
+  const file=e.target.files[0],F=form;if(!file||!F)return;
   let c,m;try{[c,m]=await Promise.all([klein(file,1600),exif(file)])}catch(x){return melde('Dieses Bild kann dein Browser nicht lesen. Versuche es mit einem JPG oder PNG.')}
-  if(form){lies();form.fotos.push({neu:c});uebernimm(m,true);zeigeForm();return}
-  bild=c;meta=m;auswahl();
+  if(form!==F)return;lies();form.fotos.push({neu:c});uebernimm(m);zeigeForm();
 });
-function uebernimm(m,sagen){
+function uebernimm(m){
   const ort=m.lat!==undefined&&!form.koord;
   if(ort)form.koord=m.lat.toFixed(5)+', '+m.lon.toFixed(5);
   if(m.datum&&!form.datumFest){form.datum=m.datum}
   if(ort)form.info='Der Fundort stammt aus dem Foto.';
-  else if(sagen&&!form.koord)form.info='Dieses Foto enthält keine Standortdaten.';
+  else if(!form.koord)form.info='Dieses Foto enthält keine Standortdaten.';
 }
-const vorschau=()=>`<img id="vorschau" alt="Dein neues Foto" src="${bild.toDataURL('image/jpeg',.6)}">`;
-const auf=()=>{if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
-dlg.addEventListener('input',e=>{if(e.target.id!=='wsuche')return;const q=e.target.value.trim().toLowerCase();let n=0;dlg.querySelectorAll('[data-art]').forEach(b=>{const p=art(b.dataset.art);b.hidden=!(p.name+' '+p.latein).toLowerCase().includes(q);n+=!b.hidden});$('#wleer').hidden=n>0});
-function auswahl(){
-  dlg.innerHTML=`${vorschau()}<div class="in"><h2 id="dt">Welcher Pilz ist das?</h2><p>Wähle die Art selbst aus. Vorschläge aus dem Foto kommen in einer späteren Version.</p><label class="such" style="margin-top:14px"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg><input id="wsuche" type="search" aria-label="Art suchen" placeholder="Art suchen" autocomplete="off" style="margin:0;padding:0"></label><div class="wahl">${ABC.map(p=>`<button data-art="${p.id}">${svg(p)}<span>${p.name}</span></button>`).join('')}</div><p class="leer" id="wleer" hidden>Keine Art passt zu deiner Suche.</p><button class="btn line" data-zu style="width:100%">Nicht dabei, abbrechen</button></div>`;auf();
-}
-function pruefe(p){
-  dlg.innerHTML=`${vorschau()}<div class="in"><h2 id="dt">Passt ${p.name}?</h2><p>Vergleiche dein Foto mit den Merkmalen.</p><dl class="mk" style="margin:14px 0">${p.merkmale.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p><b>Leicht zu verwechseln mit:</b> ${p.doppel.map(d=>`${d[0]} (${d[1]})`).join(', ')}</p><div class="akt"><button class="btn line" data-zurueck>Andere Art</button><button class="btn gold" data-ok="${p.id}">Passt, weiter</button></div></div>`;auf();
-}
-function neuerFund(id,c,m){
-  form={art:id,fid:'',datum:heute(),datumFest:false,koord:'',ort:'',notiz:'',fotos:c?[{neu:c}]:[],weg:[],info:'',start:!!c};
-  if(m)uebernimm(m,true);zeigeForm();dlg.scrollTop=0;
-}
+function neuerFund(id){form={art:id,fid:'',datum:heute(),datumFest:false,koord:'',ort:'',notiz:'',fotos:[],weg:[],info:''};zeigeForm();dlg.scrollTop=0}
 function bearbeite(id,f){form={art:id,fid:f.id,datum:f.datum,datumFest:true,koord:kText(f),koordAlt:kText(f),lat:f.lat,lon:f.lon,ort:f.ort,notiz:f.notiz,fotos:[...f.fotos],weg:[],info:''};zeigeForm();dlg.scrollTop=0}
 function lies(){if(!form||!$('#f-datum'))return;if($('#f-datum').value!==form.datum){form.datum=$('#f-datum').value;form.datumFest=true}form.koord=$('#f-koord').value.trim();form.ort=$('#f-ort').value;form.notiz=$('#f-notiz').value}
 function zeigeForm(){
@@ -470,8 +454,7 @@ async function sichereFund(){
   const l=fund(F.art).funde,neuL=l.some(x=>x.id===e.id)?l.map(x=>x.id===e.id?e:x):[...l,e];
   if(!await speichern(F.art,{gefunden:F.fid?da(F.art):true,funde:neuL}))return halt('Speichern hat nicht geklappt. Bitte versuche es noch einmal.');
   raeum(F.weg);if(form===F){form=null;dlg.close()}
-  if(F.start){frisch=F.art;if(sicht==='sammlung')neu();else location.hash='sammlung';scrollTo(0,0);melde(`${art(F.art).name} ist in deiner Sammlung. ${PILZE.filter(p=>da(p.id)).length} von ${PILZE.length} gefunden.`)}
-  else melde('Fund gespeichert.');
+  melde('Fund gespeichert.');
 }
 const raeum=l=>{for(const x of l)if(x.id)(modus==='geraet'?ablegen('fotos',x.id):assets?assets.delete(x.id):Promise.resolve()).catch(()=>{})};
 function standort(b){
@@ -506,8 +489,7 @@ ow.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!wk)re
 dlg.addEventListener('close',()=>{if(ow.open)ow.close();form=null});
 dlg.addEventListener('submit',e=>{e.preventDefault();if(!$('#f-ok').disabled)sichereFund()});
 dlg.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if('zu' in d)dlg.close();else if(d.art)pruefe(art(d.art));else if('zurueck' in d)auswahl();else if(d.ok)neuerFund(d.ok,modus==='konto'&&!assets?null:bild,meta);
-  else if('mehr' in d)waehle();else if('gps' in d)standort(b);else if('ortwahl' in d)waehleOrt();
+  if('zu' in d)dlg.close();else if('mehr' in d)waehle();else if('gps' in d)standort(b);else if('ortwahl' in d)waehleOrt();
   else if(d.fweg){lies();const [x]=form.fotos.splice(+d.fweg,1);if(x.id)form.weg.push(x);zeigeForm()}
   else if('loesch' in d){if(!d.sicher){d.sicher=1;b.textContent='Wirklich löschen? Noch einmal tippen';return}
     const F=form,l=fund(F.art).funde,alt=l.find(x=>x.id===F.fid),rest=l.filter(x=>x.id!==F.fid);b.disabled=true;
