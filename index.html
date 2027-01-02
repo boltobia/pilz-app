@@ -35,6 +35,11 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
 .sil *:not([fill=none]):not(g){fill:#0c291f}.sil [stroke]{stroke:#0c291f}
 .pop{animation:pop .5s}@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}}
 @media(min-width:760px){.szene{grid-auto-columns:88px;gap:12px 10px;padding-top:26px}}
+/* Suchleiste: bleibt beim Scrollen oben stehen */
+.art a,.art .hak{scroll-margin-top:calc(80px + env(safe-area-inset-top,0px))}
+.sbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;display:flex;gap:8px;margin:6px -16px 0;padding:8px 16px;background:var(--bg)}.sbar.fest{box-shadow:0 1px 0 var(--line)}
+.sbar.fest::before{content:"";position:absolute;inset:auto 0 100%;height:env(safe-area-inset-top,0px);background:var(--bg)}
+.sbar .such{flex:1;min-width:0;margin:0}.hoch{flex:none;width:52px;border-radius:14px;background:var(--moss);color:var(--onmoss);display:grid;place-items:center}.hoch[hidden]{display:none}.liste.sucht{min-height:100dvh;align-content:start}
 /* Liste */
 .such{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 14px;margin-top:20px}
 .such input{flex:1;border:0;background:none;min-height:48px;outline:0}.such:focus-within{border-color:var(--moss)}
@@ -233,7 +238,7 @@ let filter='alle',kat='',suche='',frisch='',sicht='';
 const wald=`<svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2f6a52"/><stop offset="1" stop-color="#6ea07c"/></linearGradient></defs><path fill="url(#h)" d="M0 0h800v420H0z"/><path d="M0 0H800V120H0Z" fill="#1b4938"/><path d="M0 100Q60 150 130 118T270 126T410 112T560 130T700 110T800 126V0H0Z" fill="#1b4938"/><path d="M300 0h60L230 420H60zM480 0h40l-60 420H350z" fill="#a9cda0" opacity=".16"/><path d="M70 0h20l4 340H62zM238 0h16l4 330h-26zM356 0h13l3 320h-20zM520 0h18l4 330h-28zM690 0h15l4 330h-24z" fill="#3c7259"/><path d="M8 0h40l8 420H-6zM172 0h32l8 400h-46zM438 0h27l6 400h-40zM604 0h38l8 410h-54zM752 0h42l12 420h-62z" fill="#1f4e3c"/><path d="M32 0h16l8 420H34zM193 0h11l8 400h-16zM628 0h14l8 410h-18z" fill="#163b2d"/><path d="M0 268Q140 236 300 262T560 254T800 270V420H0Z" fill="#3d7a4e"/><path d="M0 338Q180 306 380 334T800 322V420H0Z" fill="#2b5f3f"/><path d="M0 404Q200 388 420 402T800 394V420H0Z" fill="#1d4731"/></svg>`;
 function zeigeSammlung(){
   app.innerHTML=`<header class="wald">${wald}<div class="wrap"><div class="kopf"><h1 tabindex="-1">Meine Pilze</h1><p id="stand"></p></div><div class="balken" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="${PILZE.length}"><i></i></div></div><div class="szene" id="szene" role="group" aria-label="Pilze im Wald, seitlich scrollbar">${PILZE.map(p=>`<button data-go="${p.id}" id="w-${p.id}">${svg(p)}</button>`).join('')}</div></header>
-  <div class="wrap"><p class="hinweis" id="lage" role="status"></p><label class="such" style="margin-top:14px"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg><input id="suche" type="search" aria-label="Pilz suchen" placeholder="Pilz suchen" style="margin:0;padding:0" value="${esc(suche)}"></label>
+  <div class="wrap"><p class="hinweis" id="lage" role="status"></p><div id="s-anker"></div><div class="sbar" id="sbar"><label class="such"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg><input id="suche" type="search" aria-label="Pilz suchen" placeholder="Pilz suchen" style="margin:0;padding:0" value="${esc(suche)}" enterkeyhint="search" autocomplete="off"></label><button class="hoch" id="hoch" aria-label="Nach oben" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button></div>
   <div class="filter" role="group" aria-label="Filter">${[['alle','Alle'],['offen','Noch offen'],['gefunden','Gefunden'],['saison','Jetzt in Saison']].map(([k,t])=>`<button data-f="${k}">${t}</button>`).join('')}</div><div class="filter" role="group" aria-label="Kategorie" style="padding-top:0">${Object.keys(KL).sort((a,b)=>KF.indexOf(a)-KF.indexOf(b)).filter(k=>PILZE.some(p=>p.klasse===k)).map(k=>`<button data-k="${k}"></button>`).join('')}</div><p class="hinweis" id="zahl" role="status" style="margin:0 0 10px"></p><div class="liste" id="liste"></div>
   <section class="sich"><h2>Sicherung</h2><p id="s-info"></p><div class="akt"><button class="btn line" id="s-aus">Sicherung erstellen</button><button class="btn line" id="s-ein">Sicherung laden</button></div></section>
   <p class="hinweis">Erster Entwurf mit ${PILZE.length} Arten. Die App bestimmt keine Pilze und gibt nichts zum Essen frei.</p></div>`;
@@ -244,6 +249,13 @@ function zeigeSammlung(){
   neu();
 }
 let szX=0;
+const ankerY=()=>$('#s-anker').getBoundingClientRect().top+scrollY;
+/* Der Knopf „Nach oben“ erscheint, sobald die Suchleiste oben festhängt */
+function leiste(){const b=$('#sbar');if(!b)return;const fest=scrollY>ankerY()+8;if(b.classList.contains('fest')!==fest){b.classList.toggle('fest',fest);$('#hoch').hidden=!fest}}
+function suchPlatz(){$('#liste')?.classList.toggle('sucht',!!suche.trim()||document.activeElement?.id==='suche')}
+addEventListener('scroll',leiste,{passive:true});addEventListener('resize',leiste);
+app.addEventListener('focusin',suchPlatz);app.addEventListener('focusout',()=>setTimeout(suchPlatz));
+app.addEventListener('keydown',e=>{if(e.target.id==='suche'&&e.key==='Enter')e.target.blur()});
 function neuSammlung(){
   const n=PILZE.filter(p=>da(p.id)).length,z=PILZE.length;
   $('#stand').innerHTML=modus==='laden'?'wird geladen':`<b>${n}</b> von ${z}<br>gefunden`;
@@ -259,7 +271,7 @@ function neuSammlung(){
   document.querySelectorAll('[data-k]').forEach(x=>{x.setAttribute('aria-pressed',x.dataset.k===kat);x.textContent=KL[x.dataset.k]+' '+passt.filter(p=>p.klasse===x.dataset.k).length});
   $('#zahl').textContent=t.length===1?'1 Art':t.length+' Arten';
   const fokus=document.activeElement?.dataset?.hak;
-  $('#liste').innerHTML=t.map(p=>{const f=sortiert(p.id).flatMap(x=>x.fotos)[0],u=f&&fotoSrc(f);return `<article class="art"><a href="#${p.id}"><figure style="background:${p.farbe}33">${u?`<img ${u} alt="Dein Foto">`:svg(p)}</figure><div><h3>${p.name}</h3><p>${p.latein}</p><span class="tag ${p.klasse}">${KL[p.klasse]}</span></div></a><button class="hak" data-hak="${p.id}" aria-pressed="${da(p.id)}" aria-label="${p.name} gefunden" ${bereit()?'':'disabled'}><i>${haken}</i></button></article>`}).join('')||`<p class="leer">${kat&&passt.length?`In der Kategorie „${KL[kat]}“ passt hier keine Art.`:q?'Kein Pilz passt zu deiner Suche.':filter==='gefunden'?'Noch kein Pilz abgehakt. Tippe unten auf „Foto“, um zu beginnen.':filter==='offen'?'Alle Arten sind gefunden.':`Im ${MON[m-1]} hat keine dieser Arten Saison.`}</p>`;
+  $('#liste').innerHTML=t.map(p=>{const f=sortiert(p.id).flatMap(x=>x.fotos)[0],u=f&&fotoSrc(f);return `<article class="art"><a href="#${p.id}"><figure style="background:${p.farbe}33">${u?`<img ${u} alt="Dein Foto">`:svg(p)}</figure><div><h3>${p.name}</h3><p>${p.latein}</p><span class="tag ${p.klasse}">${KL[p.klasse]}</span></div></a><button class="hak" data-hak="${p.id}" aria-pressed="${da(p.id)}" aria-label="${p.name} gefunden" ${bereit()?'':'disabled'}><i>${haken}</i></button></article>`}).join('')||`<p class="leer">${kat&&passt.length?`In der Kategorie „${KL[kat]}“ passt hier keine Art.`:q?filter==='alle'?'Kein Pilz passt zu deiner Suche.':'Kein Pilz passt zu deiner Suche und dem gewählten Filter.':filter==='gefunden'?'Noch kein Pilz abgehakt. Tippe unten auf „Foto“, um zu beginnen.':filter==='offen'?'Alle Arten sind gefunden.':`Im ${MON[m-1]} hat keine dieser Arten Saison.`}</p>`;
   if(fokus)$(`[data-hak="${fokus}"]`)?.focus();
 }
 function zeigeArt(p){
@@ -360,9 +372,9 @@ function weg(){
   for(const [n,an] of [['s',sicht==='sammlung'||!!art(sicht)],['k',sicht==='karte'],['h',sicht==='hilfe']])$('#n-'+n).toggleAttribute('aria-current',an);
   sicht==='hilfe'?zeigeHilfe():sicht==='karte'?zeigeKarte():sicht==='sammlung'?zeigeSammlung():zeigeArt(art(sicht));
   if(!erst&&!(art(sicht)&&scrollY>0&&gesprungen)){scrollTo(0,0)}
-  if(!erst)$('h1').focus({preventScroll:true});gesprungen=false;
+  if(!erst)$('h1').focus({preventScroll:true});gesprungen=false;suchPlatz();leiste();
 }
-app.addEventListener('input',e=>{if(e.target.id==='suche'){suche=e.target.value;neuSammlung()}});
+app.addEventListener('input',e=>{if(e.target.id==='suche'){suche=e.target.value;const fest=$('#sbar').classList.contains('fest');neuSammlung();suchPlatz();if(fest)scrollTo(0,ankerY()+12)}});
 
 /* ---------- Sicherung: eine JSON-Datei mit allen Funden und Fotos ---------- */
 async function packen(){
@@ -501,6 +513,7 @@ dlg.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
     const F=form,l=fund(F.art).funde,alt=l.find(x=>x.id===F.fid),rest=l.filter(x=>x.id!==F.fid);b.disabled=true;
     if(await speichern(F.art,{funde:rest,gefunden:rest.length?da(F.art):false})){raeum(alt?.fotos||[]);dlg.close();melde(rest.length?'Fund gelöscht.':`Fund gelöscht. ${art(F.art).name} ist wieder offen.`)}else b.disabled=false}});
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.id==='hoch'){scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('h1').focus({preventScroll:true});return}
   if(b.id==='k-ich')return meinOrt(b);if('kk' in d)return filtereKarte(d.kk);if(d.fund){zeigFund=d.fund;location.hash=d.pilz;return}
   if(b.id==='s-aus')paket?ausgeben():packen();else if(b.id==='s-ein'){$('#sdatei').value='';$('#sdatei').click()}
   else if(d.go)location.hash=d.go;else if(d.f){filter=d.f;neuSammlung()}else if(d.k){kat=kat===d.k?'':d.k;neuSammlung()}else if(d.hak)abhaken(d.hak);
