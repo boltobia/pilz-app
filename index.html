@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Pilz-App</title>
-<meta name="claude:search" content="Pilz-App: eine Sammel-App für Pilze in Deutschland, erster Entwurf mit 80 Arten. Man fotografiert einen Pilz, ordnet ihn selbst einer Art zu, hakt ihn ab und sieht den Fortschritt in einer gezeichneten Waldszene, in der gefundene Pilze farbig werden. Jede Art hat ein Infosheet mit Merkmalen, Saison, Standort und Doppelgängern. Eine Fundkarte zeigt die Funde als Pilzsymbole. Auch: Pilzführer, Pilz-Sammelalbum, Checkliste.">
+<meta name="claude:search" content="Pilz-App: eine Sammel-App für Pilze in Deutschland, erster Entwurf mit 100 Arten. Man fotografiert einen Pilz, ordnet ihn selbst einer Art zu, hakt ihn ab und sieht den Fortschritt in einer gezeichneten Waldszene, in der gefundene Pilze farbig werden. Jede Art hat ein Infosheet mit Merkmalen, Saison, Standort und Doppelgängern. Eine Fundkarte zeigt die Funde als Pilzsymbole. Auch: Pilzführer, Pilz-Sammelalbum, Checkliste.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="leaflet/leaflet.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="theme-color" content="#1b4938"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pilz-App">
@@ -264,7 +264,7 @@ function neuSammlung(){
 }
 function zeigeArt(p){
   const g=['tod','gift','roh'].includes(p.klasse);
-  app.innerHTML=`<header class="held" style="background:linear-gradient(#0000,#0006),${p.farbe}"><div class="wrap"><a class="zur" href="#sammlung"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>Sammlung</a><div class="t"><h1 tabindex="-1">${p.name}</h1><p>${p.latein}</p><span class="tag ${p.klasse}">${KL[p.klasse]}</span></div>${svg(p,'p')}</div></header>
+  app.innerHTML=`<header class="held" style="background:linear-gradient(#0000,#0006),${p.farbe}"><div class="wrap"><a class="zur" href="#sammlung"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>Sammlung</a><div class="t"><h1 tabindex="-1">${p.name.replace(/(\wn?)(tintling|trichterling|schirmling|milchling)/,"$1&shy;$2")}</h1><p>${p.latein}</p><span class="tag ${p.klasse}">${KL[p.klasse]}</span></div>${svg(p,'p')}</div></header>
   ${p.klasse==='tod'?'<div class="warn"><div class="wrap">Bei Verdacht auf Verzehr sofort handeln, auch ohne Beschwerden. <a href="#hilfe">Zum Notfall</a></div></div>':''}
   <div class="wrap sheet"><div><section><p style="font-size:19px">${p.kurz}</p><div class="akt"><button class="btn line" id="tick" data-hak="${p.id}"></button><button class="btn gold" data-neu id="neu1">${plus}Neuer Fund</button></div></section>
   <section><h2>Daran erkennst du ihn</h2><dl class="mk">${p.merkmale.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>
