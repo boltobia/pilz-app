@@ -2,7 +2,7 @@
 
 Web-App zum Sammeln, Abhaken und Festhalten von Pilzfunden. Erster Entwurf mit 100 Arten.
 
-**Wichtig:** Die App bestimmt keine Pilze und gibt nichts zum Essen frei. Lass Pilze vor dem Essen von Pilzsachverständigen prüfen.
+**Wichtig:** Die App dient nicht der Bestimmung von Pilzen und gibt nichts zum Essen frei. Lass Pilze vor dem Essen von Pilzsachverständigen prüfen.
 
 - `index.html`: Oberfläche und Logik
 - `pilze.js`: Artenliste mit Merkmalen, Saison, Doppelgängern und Zeichnungen
